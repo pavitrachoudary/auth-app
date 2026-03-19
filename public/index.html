@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auth App</title>
+</head>
+<body>
+
+<h2>Signup</h2>
+<input id="signup-username" placeholder="Username">
+<input id="signup-password" placeholder="Password">
+<button onclick="signup()">Signup</button>
+
+<h2>Signin</h2>
+<input id="signin-username" placeholder="Username">
+<input id="signin-password" placeholder="Password">
+<button onclick="signin()">Signin</button>
+
+<h2>User Info</h2>
+<div id="user"></div>
+
+<button onclick="logout()">Logout</button>
+
+<script>
+let token = localStorage.getItem("token");
+
+// Signup
+async function signup() {
+    await fetch("/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            username: document.getElementById("signup-username").value,
+            password: document.getElementById("signup-password").value
+        })
+    });
+    alert("Signup done");
+}
+
+// Signin
+async function signin() {
+    const res = await fetch("/signin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            username: document.getElementById("signin-username").value,
+            password: document.getElementById("signin-password").value
+        })
+    });
+
+    const data = await res.json();
+    token = data.token;
+    localStorage.setItem("token", token);
+
+    getUser();
+}
+
+// Get user
+async function getUser() {
+    const res = await fetch("/me", {
+        headers: {
+            authorization: token
+        }
+    });
+
+    const data = await res.json();
+    document.getElementById("user").innerText =
+        "Logged in as: " + data.username;
+}
+
+// Logout
+async function logout() {
+    await fetch("/logout", {
+        method: "POST",
+        headers: {
+            authorization: token
+        }
+    });
+
+    localStorage.removeItem("token");
+    document.getElementById("user").innerText = "";
+}
+
+// Auto load
+if (token) {
+    getUser();
+}
+</script>
+
+</body>
+</html>
